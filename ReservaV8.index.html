@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva Elite | Sistema Inteligente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-glow: rgba(255, 255, 255, 0.15);
+            --accent: #ffffff;
+            --glass: rgba(255, 255, 255, 0.05);
+            --bg-dark: #000000;
+            --danger-soft: rgba(255, 99, 132, 0.15);
+            --danger-text: #ff6384;
+        }
+
+        body { font-family: 'Poppins', sans-serif; margin: 0; background: var(--bg-dark); color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100vh; overflow-x: hidden; }
+        #particles-js { position: fixed; width: 100%; height: 100%; z-index: 1; }
+
+        .container {
+            position: relative; z-index: 2; width: 95%; max-width: 500px;
+            background: var(--glass); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 30px; padding: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.9), 0 0 20px var(--neon-glow);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #success-screen { display: none; text-align: center; animation: scaleIn 0.6s ease forwards; }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .success-icon { font-size: 60px; margin-bottom: 20px; display: block; filter: drop-shadow(0 0 10px #fff); }
+
+        h2 { text-align: center; font-weight: 200; letter-spacing: 5px; margin-bottom: 30px; }
+        .fade-out { opacity: 0; transform: translateY(-20px); pointer-events: none; }
+
+        .section-label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: rgba(255, 255, 255, 0.5); margin-bottom: 12px; display: block; }
+
+        input, select { width: 100%; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.1); padding: 14px; border-radius: 12px; color: #fff; font-size: 14px; outline: none; margin-bottom: 20px; box-sizing: border-box; }
+        select option { background-color: #111; color: #fff; }
+
+        .custom-calendar { background: rgba(0,0,0,0.4); border-radius: 20px; padding: 20px; border: 1px solid rgba(255,255,255,0.05); margin-bottom: 25px; min-height: 250px; }
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .nav-btn { cursor: pointer; padding: 5px 12px; background: rgba(255,255,255,0.1); border-radius: 8px; font-size: 12px; transition: 0.3s; }
+        .nav-btn:hover { background: #fff; color: #000; }
+
+        .view-grid { display: grid; gap: 8px; text-align: center; }
+        .months-grid { grid-template-columns: repeat(3, 1fr); }
+        .days-grid { grid-template-columns: repeat(7, 1fr); }
+
+        .item { padding: 12px 5px; font-size: 12px; border-radius: 8px; cursor: pointer; transition: 0.2s; border: 1px solid transparent; display: flex; align-items: center; justify-content: center; }
+        .item:hover:not(.disabled):not(.full) { background: rgba(255,255,255,0.1); }
+        .item.selected { background: #fff !important; color: #000; font-weight: 600; }
+        .item.disabled { color: rgba(255,255,255,0.1); cursor: not-allowed; }
+        .item.full { background: var(--danger-soft); color: var(--danger-text); border: 1px solid rgba(255, 99, 132, 0.3); cursor: not-allowed; }
+
+        .day-name { font-size: 9px; color: rgba(255,255,255,0.3); text-transform: uppercase; }
+
+        .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 30px; min-height: 100px; }
+        .time-slot { padding: 10px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; font-size: 11px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .time-slot.selected { background: #fff; color: #000; }
+        .time-slot.busy { background: var(--danger-soft); color: var(--danger-text); border-color: rgba(255, 99, 132, 0.3); cursor: not-allowed; opacity: 0.6; }
+
+        button#submit-btn, .close-btn { width: 100%; padding: 18px; background: #fff; color: #000; border: none; border-radius: 50px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; transition: 0.4s; }
+        button#submit-btn:hover { box-shadow: 0 0 30px rgba(255,255,255,0.4); transform: scale(1.02); }
+    </style>
+</head>
+<body>
+
+<div id="particles-js"></div>
+
+<div class="container" id="main-container">
+    <div id="form-content">
+        <h2>RESERVATIONS</h2>
+        <form id="reservaForm">
+            <span class="section-label">Detalles</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <input type="text" id="nombre" placeholder="Nombre" required>
+                <input type="text" id="apellido" placeholder="Apellido" required>
+            </div>
+            <input type="tel" id="telefono" placeholder="WhatsApp" required>
+
+            <span class="section-label" id="step-label">Selecciona Mes</span>
+            <div class="custom-calendar">
+                <div class="cal-header">
+                    <div class="nav-btn" id="prev-btn" style="visibility: hidden;">←</div>
+                    <span id="view-title" style="font-weight: 600; font-size: 14px;">2026</span>
+                    <div class="nav-btn" id="next-btn" style="visibility: hidden;">→</div>
+                </div>
+                <div id="calendar-content" class="view-grid months-grid"></div>
+            </div>
+
+            <span class="section-label">Bloque Horario</span>
+            <div class="time-grid" id="timeGrid"></div>
+
+            <span class="section-label">Servicio</span>
+            <select id="servicio" required>
+                <option value="Servicio Básico">Servicio Básico</option>
+                <option value="Servicio Premium" selected>Servicio Premium</option>
+            </select>
+
+            <button type="submit" id="submit-btn">Confirmar Cita</button>
+        </form>
+    </div>
+
+    <div id="success-screen">
+        <span class="success-icon">✨</span>
+        <h2 style="margin-bottom: 10px;">CONFIRMADA</h2>
+        <p style="font-weight: 200; font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 30px;">Tu espacio ha sido reservado con éxito.</p>
+        <button class="close-btn" onclick="location.reload()">Aceptar</button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+    const state = { view: 'months', year: 2026, month: null, date: null, time: null, availability: {} };
+    const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    const hoursConfig = ['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+    const now = new Date();
+
+    // URLs DE PRODUCCIÓN UNIFICADAS
+    const URL_CONSULTA = "https://n8n-n8n.i6dhr2.easypanel.host/webhook/consultar-disponibilidad";
+    const URL_RESERVA = "https://n8n-n8n.i6dhr2.easypanel.host/webhook/reserva-webhook";
+
+    async function fetchAvailability(year, month) {
+        const content = document.getElementById('calendar-content');
+        content.style.opacity = "0.5";
+        try {
+            const res = await fetch(`${URL_CONSULTA}?year=${year}&month=${month + 1}`);
+            const data = await res.json();
+            state.availability = data.availability || {}; 
+        } catch (e) { state.availability = {}; }
+        content.style.opacity = "1";
+        renderDays();
+    }
+
+    function renderMonths() {
+        state.view = 'months';
+        document.getElementById('step-label').innerText = "Selecciona Mes";
+        document.getElementById('view-title').innerText = state.year;
+        document.getElementById('prev-btn').style.visibility = 'hidden';
+        const content = document.getElementById('calendar-content');
+        content.className = "view-grid months-grid"; content.innerHTML = '';
+        monthNames.forEach((name, index) => {
+            const isPast = state.year === now.getFullYear() && index < now.getMonth();
+            const el = document.createElement('div');
+            el.className = `item ${isPast ? 'disabled' : ''}`; el.innerText = name.substring(0, 3);
+            if(!isPast) el.onclick = () => { state.month = index; fetchAvailability(state.year, index); };
+            content.appendChild(el);
+        });
+    }
+
+    function renderDays() {
+        state.view = 'days';
+        document.getElementById('step-label').innerText = "Selecciona Día";
+        document.getElementById('view-title').innerText = `${monthNames[state.month]} ${state.year}`;
+        document.getElementById('prev-btn').style.visibility = 'visible';
+        const content = document.getElementById('calendar-content');
+        content.className = "view-grid days-grid"; content.innerHTML = '';
+        ['D','L','M','M','J','V','S'].forEach(d => content.innerHTML += `<div class="day-name">${d}</div>`);
+        const firstDay = new Date(state.year, state.month, 1).getDay();
+        const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+        for(let i=0; i<firstDay; i++) content.innerHTML += '<div></div>';
+        for(let i=1; i<=daysInMonth; i++) {
+            const dateObj = new Date(state.year, state.month, i);
+            const tomorrow = new Date(); tomorrow.setDate(now.getDate() + 1); tomorrow.setHours(0,0,0,0);
+            const isPast = dateObj < tomorrow;
+            const busyHours = state.availability[i] || [];
+            const isFull = hoursConfig.every(h => busyHours.includes(h));
+
+            const el = document.createElement('div');
+            el.className = `item ${isPast ? 'disabled' : ''} ${isFull ? 'full' : ''} ${state.date === i ? 'selected' : ''}`;
+            el.innerText = i;
+            if(!isPast && !isFull) {
+                el.onclick = () => {
+                    state.date = i;
+                    document.querySelectorAll('.item').forEach(d => d.classList.remove('selected'));
+                    el.classList.add('selected');
+                    renderHours(i);
+                };
+            }
+            content.appendChild(el);
+        }
+    }
+
+    function renderHours(day) {
+        const grid = document.getElementById('timeGrid');
+        grid.innerHTML = '';
+        const busyHours = state.availability[day] || [];
+        hoursConfig.forEach(h => {
+            const isBusy = busyHours.includes(h);
+            const el = document.createElement('div');
+            el.className = `time-slot ${isBusy ? 'busy' : ''}`;
+            el.innerText = h;
+            if(!isBusy) {
+                el.onclick = () => {
+                    state.time = h;
+                    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                    el.classList.add('selected');
+                };
+            }
+            grid.appendChild(el);
+        });
+    }
+
+    document.getElementById('prev-btn').onclick = () => { if(state.view === 'days') renderMonths(); };
+    renderMonths();
+    particlesJS("particles-js", { "particles": { "number": { "value": 30 }, "opacity": { "value": 0.1 }, "size": { "value": 1 }, "move": { "speed": 0.5 } } });
+
+    document.getElementById('reservaForm').onsubmit = async (e) => {
+        e.preventDefault();
+        if(!state.date || !state.time) return alert("Por favor selecciona fecha y hora.");
+        const btn = document.getElementById('submit-btn');
+        btn.innerText = "PROCESANDO..."; btn.disabled = true;
+        const data = {
+            nombre: document.getElementById('nombre').value, apellido: document.getElementById('apellido').value,
+            telefono: document.getElementById('telefono').value,
+            fecha: `${state.year}-${(state.month+1).toString().padStart(2,'0')}-${state.date.toString().padStart(2,'0')}`,
+            hora: state.time, servicio: document.getElementById('servicio').value
+        };
+        try {
+            const res = await fetch(URL_RESERVA, {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data)
+            });
+            if(res.ok) {
+                document.getElementById('form-content').classList.add('fade-out');
+                setTimeout(() => { document.getElementById('form-content').style.display = 'none'; document.getElementById('success-screen').style.display = 'block'; }, 600);
+            } else { alert("Error al procesar reserva"); btn.disabled = false; btn.innerText = "Confirmar Cita"; }
+        } catch(err) { alert("Error de conexión"); btn.disabled = false; }
+    };
+</script>
+</body>
+</html>
